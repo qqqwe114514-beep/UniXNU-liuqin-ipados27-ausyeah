@@ -180,9 +180,9 @@ jobs:
         with:
           path: UniXNU/build/liuqin-data.dbr
           # Keyed by the seed's size: this fork targets the 12 GB + 1 TB unit,
-          # whose 940.021 GiB userdata holds a 900 GiB Data container. Keep the key
-          # tied to 900 GiB so a smaller-SKU cache entry is never reused.
-          key: liuqin-data-seed-v2-900g-24A446
+          # whose 463.31 GiB userdata holds a 440 GiB Data container. Keep the key
+          # tied to 440 GiB so a smaller-SKU cache entry is never reused.
+          key: liuqin-data-seed-v2-900g-24A446-440gib
 
       - name: Prepare Data seed (--skip-setup)
         id: data
@@ -192,10 +192,10 @@ jobs:
             os_image=$(./unixnu ipsw fetch OS -D ../device | tail -1)
             python3 ../device/scripts/build-liuqin-data-seed.py \
               --unixnu . --os-image "$os_image" \
-              --output build/liuqin-data.dbr --gib 900 --build 24A446 --skip-setup
+              --output build/liuqin-data.dbr --gib 440 --build 24A446 --skip-setup
           else
             python3 ../device/scripts/build-liuqin-data-seed.py \
-              --unixnu . --output build/liuqin-data.dbr --gib 900 --build 24A446 \
+              --unixnu . --output build/liuqin-data.dbr --gib 440 --build 24A446 \
               --skip-setup --if-missing
           fi
 
@@ -225,7 +225,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: UniXNU/build/liuqin-data.dbr
-          key: liuqin-data-seed-v2-900g-24A446
+          key: liuqin-data-seed-v2-900g-24A446-440gib
 
       - name: Build liuqin.dtb
         id: dtb
