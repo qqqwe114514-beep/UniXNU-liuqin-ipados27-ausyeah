@@ -5,21 +5,22 @@ name = "liuqin"
 soc = "SM8475"
 soc_source = "sm8475"
 os_profile = "ipados-27.0.1-24A446"
-description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 12GB/1TB)"
+description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 12GB/512GB)"
 # Maps device package/ to tree/kits/sheng as required by build-sheng-source-storage.py.
 kit = "sheng"
 
 [userdata]
-# Measured on this 12 GB + 1 TB Xiaomi Pad 6 Pro (liuqin, serial 87d1de07) on 2026-12-21,
-# read-only over adb while booted in HyperOS (no partition was written):
+# Geometry for the 12 GB + 512 GB Xiaomi Pad 6 Pro (liuqin).
+# Values taken from the upstream UniXNU device record docs/devices/liuqin-jcs66.md,
+# which records a real `fastboot getvar all` on this SKU:
 #   logical-block-size = 4096
-#   blockdev --getsize64 /dev/block/sda35 = 1,009,340,354,560 bytes
-#     = 0xEB015F9 4 KiB sectors = 940.021 GiB
+#   fastboot getvar partition-size:userdata = 0x73D3DFB000 (463.31 GiB)
 #   /sys/block/sda/sda35/start = 22,065,152 (512-byte sectors) = 0x2A1600 in 4 KiB sectors
-#   last_lba = 0x2A1600 + 0xEB015F9 - 1 = 0xEDA2BF8 (249,179,128)
-# fastboot getvar partition-size:userdata = 0xEB015F9000, matching the GPT end above.
+#   last_lba = 0x2A1600 + 0x73D3DFB000/4096 - 1 = 0x76753FA (124,212,218)
+# The 12 GB + 1 TB unit (last_lba=249179128, 940.021 GiB) is NOT used here: a seed
+# whose store window does not fit the real partition is refused by the kernel.
 first_lba = 2758144
-last_lba = 249179128
+last_lba = 124212218
 lba_bytes = 4096
 
 [components]
@@ -204,7 +205,7 @@ kernel_args = [
   "offline-hid-home=1",
   "touch=4",
   "touch-hid=1",
-  "touch-fw=1",
+  "touch-fw=1",  # 0 = CSOT (华星, pid=0x5973) / 1 = Tianma (天马, pid=0x5974)
   "buttons=1",
   "backlight=1",
   "cpufreq=4",
@@ -251,7 +252,7 @@ kernel_args = [
 tool = "scripts/build-boot-runtime.py"
 target = "ios27"
 build = "24A446"
-data_gib = 900
+data_gib = 440
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,AppTrustCache"]
 wallpapers = ["ipados27", "ipados27-floating"]
