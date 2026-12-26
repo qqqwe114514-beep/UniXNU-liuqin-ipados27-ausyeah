@@ -106,12 +106,17 @@ static int platform_power_invoke(uint32_t fid) {
 static int platform_halt_restart(unsigned type) {
   if (type == kPEPagingOff) shutdown_seen = 1;
   if (type == kPEPanicBegin) {
-    // Wait for kPEPanicSync / kPEPanicRestartCPU so XNU has written the panic text into debug_buf before we flush.
+    // Wait for kPEPanicDiagnosticsDone / kPEPanicRestartCPU so XNU has written the panic text into debug_buf before we flush.
     return 0;
   }
   if (type == kPEPanicSync) {
     if (&boot_log_panic_flush) boot_log_panic_flush();
     return 0;
+  }
+  if (type == kPEPanicDiagnosticsDone || type == kPEPanicRestartCPU ||
+      type == kPEPanicRestartCPUNoCallouts) {
+    // XNU does not send kPEPanicSync, so persist panic text before any reset callback.
+    if (&boot_log_panic_flush) boot_log_panic_flush();
   }
   const int in_shutdown = shutdown_seen || (&system_inshutdown && system_inshutdown != 0);
   if ((type == kPEPanicRestartCPU || type == kPEPanicRestartCPUNoCallouts) && in_shutdown) {
