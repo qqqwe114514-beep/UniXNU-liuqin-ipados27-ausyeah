@@ -1,4 +1,4 @@
-name: macOS iPadOS 27 Build (liuqin)
+﻿name: macOS iPadOS 27 Build (liuqin)
 
 # Builds the official arm64e iPadOS 27.0.1 (24A446) MH_FILESET prelinked XNU
 # kernel (Apple Clang + LTO), UniXNU EFI package, liuqinPkg UEFI firmware
@@ -16,14 +16,16 @@ on:
           - full
           - kernel
       runner:
-        description: "GitHub-hosted macOS runner (macos-26-intel is x64 with Xcode 26.6; arm64 queues remain available)"
+        description: "GitHub-hosted macOS runner. macos-26 / macos-15 are arm64 (Xcode 26.6 / 26.3); macos-26-intel is the x64 fallback but Homebrew has no x64 macOS llvm bottles, so it builds llvm from source."
         required: false
-        default: "macos-26-intel"
+        default: "macos-26"
         type: choice
         options:
           - macos-26-intel
+          - macos-15-intel
           - macos-15
           - macos-26
+          - xcode-27
 
 permissions:
   contents: read
@@ -43,7 +45,7 @@ defaults:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 360
     env:
       UNIXNU_DEVICE: ${{ github.workspace }}/device
@@ -52,7 +54,11 @@ jobs:
     steps:
       - name: Select newest Xcode 26 SDK
         run: |
-          XCODE_DIR=$(ls -d /Applications/Xcode_26*.app/Contents/Developer /Applications/Xcode.app/Contents/Developer 2>/dev/null | sort -V | tail -1)
+          if ls -d /Applications/Xcode_26*.app >/dev/null 2>&1; then
+            XCODE_DIR=$(ls -d /Applications/Xcode_26*.app/Contents/Developer | sort -V | tail -1)
+          else
+            XCODE_DIR=$(xcode-select -p)
+          fi
           echo "DEVELOPER_DIR=$XCODE_DIR" >> "$GITHUB_ENV"
           echo "Using DEVELOPER_DIR=$XCODE_DIR"
           DEVELOPER_DIR="$XCODE_DIR" xcodebuild -version
@@ -181,9 +187,9 @@ jobs:
         with:
           path: UniXNU/build/liuqin-data.dbr
           # Keyed by the seed's size: --gib 440 built a 440 GiB Data container for the
-          # 512 GB unit. The 256 GB unit's userdata is 224.967 GiB, so the seed is
-          # rebuilt at 200 GiB and must not reuse the old cache entry.
-          key: liuqin-data-seed-v2-200g-24A446
+          # 512 GB unit and --gib 200 for the 256 GB unit. This unit's userdata is
+          # 105.79 GiB, so the seed is rebuilt at 80 GiB with a fresh cache key.
+          key: liuqin-data-seed-v3-80g-24A446
 
       - name: Prepare Data seed (--skip-setup)
         id: data
@@ -193,10 +199,10 @@ jobs:
             os_image=$(./unixnu ipsw fetch OS -D ../device | tail -1)
             python3 ../device/scripts/build-liuqin-data-seed.py \
               --unixnu . --os-image "$os_image" \
-              --output build/liuqin-data.dbr --gib 200 --build 24A446 --skip-setup
+              --output build/liuqin-data.dbr --gib 80 --build 24A446 --skip-setup
           else
             python3 ../device/scripts/build-liuqin-data-seed.py \
-              --unixnu . --output build/liuqin-data.dbr --gib 200 --build 24A446 \
+              --unixnu . --output build/liuqin-data.dbr --gib 80 --build 24A446 \
               --skip-setup --if-missing
           fi
 
@@ -226,7 +232,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: UniXNU/build/liuqin-data.dbr
-          key: liuqin-data-seed-v2-200g-24A446
+          key: liuqin-data-seed-v3-80g-24A446
 
       - name: Build liuqin.dtb
         id: dtb
