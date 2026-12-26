@@ -16,11 +16,12 @@ on:
           - full
           - kernel
       runner:
-        description: "GitHub-hosted macOS arm64 runner (macos-15 has capacity; macos-26 has Xcode 26.6 but was capacity-constrained)"
+        description: "GitHub-hosted macOS runner (macos-26-intel is x64 with Xcode 26.6; arm64 queues remain available)"
         required: false
-        default: "macos-15"
+        default: "macos-26-intel"
         type: choice
         options:
+          - macos-26-intel
           - macos-15
           - macos-26
 
