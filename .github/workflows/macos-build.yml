@@ -1,4 +1,4 @@
-﻿name: macOS iPadOS 27 Build (liuqin)
+name: macOS iPadOS 27 Build (liuqin)
 
 # Builds the official arm64e iPadOS 27.0.1 (24A446) MH_FILESET prelinked XNU
 # kernel (Apple Clang + LTO), UniXNU EFI package, liuqinPkg UEFI firmware
@@ -134,9 +134,12 @@ jobs:
 
       - name: Install host tools
         run: |
-          brew install llvm lld mtools dtc nasm glslang bison shaderc spirv-tools blacktop/tap/ipsw
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          brew install mtools dtc nasm glslang bison shaderc spirv-tools blacktop/tap/ipsw
+          curl -fsSL -o "$RUNNER_TEMP/micromamba.tar.bz2" https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1/micromamba-osx-64.tar.bz2
+          tar -xjf "$RUNNER_TEMP/micromamba.tar.bz2" -C "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/bin/micromamba"
+          "$RUNNER_TEMP/bin/micromamba" create -y -p "$RUNNER_TEMP/llvm-env" -c conda-forge --override-channels clang=23.1.7 llvm-tools=23.1.7 lld=23.1.7
+          echo "$RUNNER_TEMP/llvm-env/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           if ! command -v unifdef >/dev/null; then
             brew install unifdef
