@@ -214,7 +214,8 @@ kernel_args = [
   "offline-hid-home=1",
   "touch=4",
   "touch-hid=1",
-  "touch-fw=1",
+  # Verified on this unit: CSOT m81_42_02_0b (msm_drm.dsi_display0=qcom,mdss_dsi_m81_42_02_0b_dualdsi_dsc_lcd_video).
+  "touch-fw=0",
   "buttons=1",
   "backlight=1",
   "cpufreq=4",
@@ -292,9 +293,16 @@ packed_data_ramdisk = true
 persistent_data = true
 unique_chip_id = "required"
 
+[adt.root.string]
+"model-number" = "23046RP50C"
+"region-info" = "CH/A"
+"regulatory-model-number" = "23046RP50C"
+
 [adt.product.string]
 model = "J820AP"
 artwork-display-gamut = "sRGB"
+"product-name" = "Xiaomi Pad 6 Pro"
+"product-description" = "Xiaomi Pad 6 Pro"
 
 [adt.product.u32]
 thin-bezel = 1

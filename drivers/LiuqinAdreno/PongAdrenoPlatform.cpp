@@ -31,6 +31,7 @@ extern volatile uint32_t native_gpu_dcvs[15];
 extern volatile uint8_t native_thermal_cap[2] __attribute__((weak_import));
 extern volatile uint32_t native_hid_input_events[8] __attribute__((weak_import));
 extern volatile int32_t native_backlight_stats[16] __attribute__((weak_import));
+extern volatile uint32_t native_adreno_io_coherent, native_adreno_owned_coherent;
 }
 
 namespace {
@@ -676,6 +677,8 @@ static void gpu_dcvs_loop(void *, wait_result_t)
     nanoseconds_to_absolutetime(50000000ull, &wake_abs);
 
     unsigned cur = PongAdrenoPowerLevelCount; // started at top (level 13 = 900 MHz)
+    unsigned cur_bus = PongAdrenoPowerLevels[0].bus;
+    bool last_screen_off = false;
     native_gpu_dcvs[0] = 1;
     native_gpu_dcvs[1] = cur;
 
@@ -688,7 +691,7 @@ static void gpu_dcvs_loop(void *, wait_result_t)
     bool idle = false;
 
     for (;;) {
-        IOSleep(16);
+        IOSleep(last_screen_off ? 100 : 16);
         const uint64_t busy = gmu_busy_ticks();
         const uint64_t t = mach_absolute_time();
         uint64_t ns = 0;
@@ -705,6 +708,7 @@ static void gpu_dcvs_loop(void *, wait_result_t)
         const bool screen_off = (&native_backlight_stats != nullptr) &&
                                 (native_backlight_stats[0] >= 3) &&
                                 (native_backlight_stats[2] == 0);
+        last_screen_off = screen_off;
         const uint32_t cur_mhz = PongAdrenoPowerLevels[PongAdrenoPowerLevelCount - cur].hz / 1000000u;
         const bool active = (busy_ns * 100ull >= ns) ||
                             (rd(windows[PongGpuCore], 0x2018u) != rd(windows[PongGpuCore], 0x201cu));
@@ -765,11 +769,12 @@ static void gpu_dcvs_loop(void *, wait_result_t)
             const unsigned top = PongAdrenoPowerLevelCount - (cap * (PongAdrenoPowerLevelCount - 1u) + 10u) / 20u;
             if (want > top) want = top;
         }
-        if (want != cur) {
-            const unsigned bus = PongAdrenoPowerLevels[PongAdrenoPowerLevelCount - want].bus;
-            if (PongAdrenoGmuVotePerfLevel(&gmu, want, bus) == PongGpuSuccess) {
+        const unsigned want_bus = screen_off ? 0u : PongAdrenoPowerLevels[PongAdrenoPowerLevelCount - want].bus;
+        if (want != cur || want_bus != cur_bus) {
+            if (PongAdrenoGmuVotePerfLevel(&gmu, want, want_bus) == PongGpuSuccess) {
                 hold = (want > cur) ? 1u : 0u;
                 cur = want;
+                cur_bus = want_bus;
                 native_gpu_dcvs[1] = cur;
                 native_gpu_dcvs[2] = native_gpu_dcvs[2] + 1;
                 native_liuqin_gpu_stats[4] = PongAdrenoPowerLevels[PongAdrenoPowerLevelCount - cur].hz / 1000000u;

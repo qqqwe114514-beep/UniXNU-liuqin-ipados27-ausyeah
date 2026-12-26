@@ -6,7 +6,7 @@
 
 ## English
 
-**UniXNU Format 2** device repository for **Xiaomi Pad 6 Pro** (`liuqin`, Qualcomm SM8475 / Snapdragon 8+ Gen 1, **8GB + 256GB** default SKU, adaptable to 128GB / 512GB) running **standalone iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**.
+**UniXNU Format 2** device repository configured for this **Xiaomi Pad 6 Pro** (`liuqin`, Qualcomm SM8475 / Snapdragon 8+ Gen 1, **8GB + 256GB, CSOT panel**), adaptable to 128GB / 512GB running **standalone iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**.
 
 For full hardware inputs and technical records, see [porting.toml](porting.toml) and [reports/build73-daily-driver.md](reports/build73-daily-driver.md).
 
@@ -29,8 +29,8 @@ For full hardware inputs and technical records, see [porting.toml](porting.toml)
 ### Panel Vendor Note (`touch-fw`)
 
 Xiaomi Pad 6 Pro ships with two NT36532 dual-chip cascade LCD panels:
-- **Tianma (`pid=0x5974`)**: `touch-fw=1` (default in `board.toml`)
-- **CSOT (`pid=0x5973`)**: `touch-fw=0`
+- **CSOT (`pid=0x5973`, this device)**: `touch-fw=0` (default in `board.toml`)
+- **Tianma (`pid=0x5974`)**: `touch-fw=1`
 
 Using the wrong vendor firmware causes left/right half-screen touch inversion; switch `touch-fw=0` or `touch-fw=1` in `board.toml` to match your panel.
 
@@ -54,7 +54,7 @@ Using the wrong vendor firmware causes left/right half-screen touch inversion; s
 
 ## 简体中文
 
-**小米平板 6 Pro**（`liuqin`，骁龙 8+ Gen 1 / SM8475，本仓库默认适配 **8GB + 256GB**，可按需修改 `board.toml` 适配 128GB / 512GB）的 **UniXNU Format 2** 设备仓库，运行独立 **iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**。
+**小米平板 6 Pro**（`liuqin`，骁龙 8+ Gen 1 / SM8475，本工作副本按实机 **8GB + 256GB、CSOT 屏幕**配置，可按需修改 `board.toml` 适配其他容量）的 **UniXNU Format 2** 设备仓库，运行独立 **iPadOS 27.0.1 (`24A446`, `arm64e`, `xnu-12377.121.6`)**。
 
 ### 硬件与功能状态（真机实测）
 
@@ -75,8 +75,8 @@ Using the wrong vendor firmware causes left/right half-screen touch inversion; s
 ### 屏幕厂商说明（`touch-fw`）
 
 小米平板 6 Pro 存在两种屏幕固件：
-- **天马屏（Tianma，`pid=0x5974`）**：`touch-fw=1`（当前默认）
-- **华星屏（CSOT，`pid=0x5973`）**：`touch-fw=0`
+- **华星屏（CSOT，`pid=0x5973`，本机）**：`touch-fw=0`（当前默认）
+- **天马屏（Tianma，`pid=0x5974`）**：`touch-fw=1`
 
 如果左右半屏触控反转，修改 `board.toml` 中的 `touch-fw` 即可。
 

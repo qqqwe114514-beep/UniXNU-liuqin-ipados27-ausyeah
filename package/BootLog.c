@@ -17,6 +17,8 @@
 
 /* ArmCpu strong hooks required for static arm64e kernel linking (zero DYLD_CHAINED_IMPORT). */
 void (*arm64_platform_sleep_hook)(int boot_cpu) = 0;
+volatile uint32_t sheng_system_sleeping = 0;
+int sheng_sched_has_active_gpu_render(void) { return 0; }
 __attribute__((weak, visibility("hidden"))) void *sheng_pmu_fixup = 0;
 __attribute__((weak, visibility("hidden"))) int unixnu_armcpu_spi_mask_refuse(unsigned int irq, int refuse)
 {
@@ -75,6 +77,9 @@ extern char native_cpufreq_row[120] __attribute__((weak_import));
 extern volatile uint32_t native_touch_stage_done __attribute__((weak_import));
 extern volatile uint32_t native_touch_frames __attribute__((weak_import));
 extern volatile uint32_t native_touch_diag[8] __attribute__((weak_import));
+extern volatile uint32_t native_pen_diag[12] __attribute__((weak_import));
+extern volatile uint32_t native_pen_hid_reports __attribute__((weak_import));
+extern volatile uint32_t liuqin_pen_hid_diag_shm[4] __attribute__((weak_import));
 extern volatile int32_t native_buttons_stats[10] __attribute__((weak_import));
 extern char native_sleep_obs_row[256] __attribute__((weak_import));
 extern char native_sleep_obs_pins[256] __attribute__((weak_import));
@@ -89,6 +94,9 @@ extern volatile int32_t armcpu_sleep_last_cpu_off_rc __attribute__((weak_import)
 extern volatile int32_t native_backlight_stats[16] __attribute__((weak_import));
 extern volatile uint32_t native_usb_stats[54] __attribute__((weak_import));
 extern volatile int32_t native_adsp_stats[16] __attribute__((weak_import));
+extern volatile int32_t native_slpi_stats[16] __attribute__((weak_import));
+extern volatile int32_t liuqin_slpi_hid_diag[8] __attribute__((weak_import));
+extern char native_slpi_text[96] __attribute__((weak_import));
 extern volatile int32_t native_battery_stats[16] __attribute__((weak_import));
 extern volatile int32_t native_battery_raw[10] __attribute__((weak_import));
 extern volatile uint32_t native_board_clock[16] __attribute__((weak_import));
@@ -398,6 +406,25 @@ static size_t compose_slot(char *out, size_t cap, uint32_t slot, unsigned now, c
              &native_board_clock ? native_board_clock[7] : 0u);
     at = put_line(out, at, cap, row);
 
+    if (&native_slpi_stats && native_slpi_stats[0]) {
+        snprintf(row, sizeof row,
+                 "[slpi] st=%d err=%d bits=0x%x frpc=%d/%d/%d sns=0x%x acc=%d(%d,%d,%d) als=%d(%d) rx=%d scm=%d/%d hid=%d/0x%x/%d/%d/%d/%d %s",
+                 native_slpi_stats[0], native_slpi_stats[1], native_slpi_stats[2],
+                 native_slpi_stats[3], native_slpi_stats[4], native_slpi_stats[5],
+                 native_slpi_stats[6], native_slpi_stats[7],
+                 native_slpi_stats[8], native_slpi_stats[9], native_slpi_stats[10],
+                 native_slpi_stats[12], native_slpi_stats[11], native_slpi_stats[15],
+                 native_slpi_stats[13], native_slpi_stats[14],
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[0] : 0,
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[1] : 0,
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[2] : 0,
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[3] : 0,
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[4] : 0,
+                 &liuqin_slpi_hid_diag ? liuqin_slpi_hid_diag[7] : 0,
+                 (&native_slpi_text && native_slpi_text[0]) ? native_slpi_text : "");
+        at = put_line(out, at, cap, row);
+    }
+
     if (&native_dpu_stats && native_dpu_stats[0]) {
         const uint32_t frames = native_dpu_stats[6] - native_dpu_stats[5];
         const uint32_t us = native_dpu_stats[18], period = native_dpu_stats[19];
@@ -551,6 +578,19 @@ static size_t compose_slot(char *out, size_t cap, uint32_t slot, unsigned now, c
                  native_touch_diag[0], native_touch_diag[1],
                  native_touch_diag[2], native_touch_diag[3], native_touch_diag[4],
                  native_touch_diag[5], native_touch_diag[6], native_touch_diag[7]);
+        at = put_line(out, at, cap, row);
+    }
+    if ((uintptr_t)&native_pen_diag && native_pen_diag[0]) {
+        const uint32_t p_st = (uintptr_t)&liuqin_pen_hid_diag_shm ? liuqin_pen_hid_diag_shm[0] : 0u;
+        const uint32_t p_disp = (uintptr_t)&liuqin_pen_hid_diag_shm ? liuqin_pen_hid_diag_shm[1] : 0u;
+        const uint32_t p_ref = (uintptr_t)&liuqin_pen_hid_diag_shm ? liuqin_pen_hid_diag_shm[2] : 0u;
+        snprintf(row, sizeof row,
+                 "[pen] en=%u ack=0x%x hov=%u tip=%u out=%u id=%u err=%u peak=%u hid=%u/%u/%u raw=%08x/%08x/%08x/%04x",
+                 native_pen_diag[0], native_pen_diag[1], native_pen_diag[2], native_pen_diag[3],
+                 native_pen_diag[4], native_pen_diag[5], native_pen_diag[6], native_pen_diag[7],
+                 p_disp ? p_disp : ((uintptr_t)&native_pen_hid_reports ? native_pen_hid_reports : 0u),
+                 p_st, p_ref,
+                 native_pen_diag[8], native_pen_diag[9], native_pen_diag[10], native_pen_diag[11]);
         at = put_line(out, at, cap, row);
     }
 
