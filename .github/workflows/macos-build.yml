@@ -139,6 +139,9 @@ jobs:
           tar -xjf "$RUNNER_TEMP/micromamba.tar.bz2" -C "$RUNNER_TEMP"
           chmod +x "$RUNNER_TEMP/bin/micromamba"
           "$RUNNER_TEMP/bin/micromamba" create -y -p "$RUNNER_TEMP/llvm-env" -c conda-forge --override-channels clang=23.1.7 llvm-tools=23.1.7 lld=23.1.7 dtc=1.7.2 nasm bison glslang shaderc spirv-tools unifdef
+          sudo mkdir -p /usr/local/opt
+          sudo ln -sfn "$RUNNER_TEMP/llvm-env" /usr/local/opt/llvm
+          sudo ln -sfn "$RUNNER_TEMP/llvm-env" /usr/local/opt/lld
           curl -fsSL -o "$RUNNER_TEMP/ipsw.tar.gz" https://github.com/blacktop/ipsw/releases/download/v3.1.762/ipsw_3.1.762_macOS_x86_64.tar.gz
           mkdir -p "$RUNNER_TEMP/ipsw-bin"
           tar -xzf "$RUNNER_TEMP/ipsw.tar.gz" -C "$RUNNER_TEMP/ipsw-bin"
