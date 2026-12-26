@@ -304,6 +304,9 @@ jobs:
         id: package
         if: ${{ inputs.steps == 'full' || inputs.steps == '' }}
         working-directory: UniXNU
+        env:
+          CC: /usr/bin/clang
+          CXX: /usr/bin/clang++
         run: ./unixnu build package -D ../device
 
       - name: Build liuqinPkg UEFI firmware (SILICIUM_UEFI.fd)
