@@ -190,7 +190,7 @@ loader = "firmware"
 title = "iPadOS 27 (liuqin)"
 dram_size = "0x80000000"
 skip_setup_tool = "scripts/seed-data-skip-setup.py"
-panic_screen = false
+panic_screen = true
 kernel_args = [
   "kt_fixed_zones=120",
   "-no_slto_panic",
@@ -235,7 +235,7 @@ kernel_args = [
   "gpu-addon=1",
   "appsync=1",
   "ci-mps=0",
-  "log=0",
+  "log=1",
   "build-tag=liuqin-b91",
   "usb=1",
   "adsp=2",
@@ -251,6 +251,7 @@ kernel_args = [
   "armcpu-self-ipi=1",
   "armcpu-edge=1",
   "data-persist=2",
+  "data-reset=1",
   "disable-watchdogd=1",
   "lite=1",
   "platform-sleep=1",
@@ -339,3 +340,11 @@ unixnu = "../UniXNU"
 
 [package.defconfig]
 "ipados-27.0.1-24A446" = "liuqin_ipados27_defconfig"
+
+
+# First-boot install/reset entry shown in the UniXNU menu (manual selection only).
+["payload"."install"]
+"title" = "Install and boot"
+"confirm" = "ERASE all iPadOS user data and install again?"
+"confirm_titles" = ["Erase Data, skip Hello, boot", "Erase Data, show Hello, boot"]
+"confirm_args" = ["data-reset=1", "data-reset=2"]
