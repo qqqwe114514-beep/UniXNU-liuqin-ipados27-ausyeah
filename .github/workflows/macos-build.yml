@@ -187,6 +187,12 @@ jobs:
           ./unixnu fetch -D ../device
           ./unixnu status --json -D ../device | tee "$RUNNER_TEMP/status.json"
 
+      - name: Install iOS 27 Image4 V2 prelink identities
+        run: |
+          install -m 0644 \
+            $GITHUB_WORKSPACE/device/prelink/fileset-24A446-symbols.json \
+            UniXNU/kits/XnuPrelink/fixtures/fileset-24A446-symbols.json
+
       - name: Restore cached Data seed
         id: data-cache
         uses: actions/cache/restore@v4

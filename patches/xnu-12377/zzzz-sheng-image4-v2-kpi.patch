@@ -1,0 +1,70 @@
+diff --git a/config/Private.exports b/config/Private.exports
+index 9c32b79..f0baa7c 100644
+--- a/config/Private.exports
++++ b/config/Private.exports
+@@ -910,6 +910,10 @@ _kernel_image4_copy_object
+ _kernel_image4_set_release_type
+ _kernel_image4_set_bnch_shadow
+ _kernel_image4_get_monitor_exports
++_image4_v2_load_diavlo_root_ca
++_image4_v2_load_local_policy
++_image4_v2_roll_nonce
++_image4_v2_set_nonce_digest
+ _pmap_ce_allocate_acceleration_buffer
+ _pmap_ce_free_acceleration_buffer
+ _pmap_claim_reserved_ppl_page
+diff --git a/libkern/image4/image4_v2.c b/libkern/image4/image4_v2.c
+index 5cf8959..88d2eb7 100644
+--- a/libkern/image4/image4_v2.c
++++ b/libkern/image4/image4_v2.c
+@@ -21,3 +21,50 @@ image4_v2_interface_register(const void *interface)
+ 	}
+ 	_image4_v2_interface = interface;
+ }
++
++/*
++ * iOS 27 Image4 V2 nonce and policy KPIs. This kernel boots without a code
++ * signing monitor, so these operations fail as unsupported.
++ */
++int image4_v2_set_nonce_digest(const void *domain, const void *digest,
++    size_t length);
++int image4_v2_roll_nonce(const void *domain);
++int image4_v2_load_diavlo_root_ca(const void *a, size_t a_length,
++    const void *b, size_t b_length);
++int image4_v2_load_local_policy(const void *policy, size_t length);
++
++int
++image4_v2_set_nonce_digest(const void *domain, const void *digest,
++    size_t length)
++{
++	(void)domain;
++	(void)digest;
++	(void)length;
++	return 8;
++}
++
++int
++image4_v2_roll_nonce(const void *domain)
++{
++	(void)domain;
++	return 8;
++}
++
++int
++image4_v2_load_diavlo_root_ca(const void *a, size_t a_length,
++    const void *b, size_t b_length)
++{
++	if (a == NULL || a_length == 0 || b == NULL || b_length == 0) {
++		return 3;
++	}
++	return 8;
++}
++
++int
++image4_v2_load_local_policy(const void *policy, size_t length)
++{
++	if (policy == NULL || length == 0) {
++		return 3;
++	}
++	return 8;
++}

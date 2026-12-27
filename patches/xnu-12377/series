@@ -30,3 +30,4 @@ liuqin-trustcache-rt-pad.patch
 liuqin-bindfs-stable-fsid-uuid.patch
 iokit-platform-serial-string.patch
 liuqin-slpi-sensors-bridge.patch
+zzzz-sheng-image4-v2-kpi.patch
