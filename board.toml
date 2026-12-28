@@ -5,7 +5,7 @@ name = "liuqin"
 soc = "SM8475"
 soc_source = "sm8475"
 os_profile = "ipados-27.0.1-24A446"
-description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 8GB/128GB)"
+description = "Xiaomi Pad 6 Pro (liuqin, SM8475, 8GB/256GB, CSOT)"
 # Maps device package/ to tree/kits/sheng as required by build-sheng-source-storage.py.
 kit = "sheng"
 
@@ -19,7 +19,7 @@ kit = "sheng"
 #   last_lba  = 0x2A1600 + 0x1A72DFB - 1 = 0x1D143FA (30,491,642)
 # (For 256 GB SKU use last_lba = 61731834; for 512 GB SKU use last_lba = 124212218.)
 first_lba = 2758144
-last_lba = 30491642
+last_lba = 61731834
 lba_bytes = 4096
 
 [components]
@@ -259,7 +259,7 @@ kernel_args = [
 tool = "scripts/build-liuqin-runtime.py"
 target = "ios27"
 build = "24A446"
-data_gib = 80
+data_gib = 200
 skip_setup = true
 trust_components = ["StaticTrustCache", "Cryptex1,SystemTrustCache", "Cryptex1,AppTrustCache"]
 wallpapers = ["ipados27", "ipados27-floating"]
